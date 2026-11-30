@@ -10,7 +10,8 @@
 
 ## 2. Antes de tocar código
 
-- Antes de cambios estructurales, lee [`docs/DOCUMENTACION.md`](docs/DOCUMENTACION.md): arquitectura de sincronización offline-first, estados y reglas de negocio.
+- Antes de cambios estructurales, lee [`docs/diseno-y-arquitectura.md`](docs/diseno-y-arquitectura.md): arquitectura de sincronización offline-first, estados y reglas de negocio.
+- **Modelo de datos:** [`docs/MODELO.md`](docs/MODELO.md) es la fuente de verdad del esquema D1.
 
 **CodeGraph** (índice de símbolos del repo): usa `codegraph_explore` (`query`, `maxFiles`, `projectPath`) antes de un grep masivo o de leer varios archivos; devuelve fuente verbatim, rutas de llamada e impacto.
 
@@ -95,7 +96,7 @@ tempo/
 │   └── smoke/                     → Pruebas de humo críticas en entorno completo (12 tests)
 │
 ├── public/                        → Assets estáticos públicos
-├── docs/                          → Documentación técnica interna
+├── docs/                          → Diseño y arquitectura (privado)
 ├── drizzle/                       → Migraciones SQL generadas por Drizzle
 ├── playwright.config.ts           → Configuración de pruebas E2E
 ├── playwright.smoke.config.ts     → Configuración de pruebas Smoke
@@ -103,6 +104,25 @@ tempo/
 ```
 
 ## 5. Arquitectura y flujo de datos
+
+| Dimensión | Valor |
+| :--- | :--- |
+| **Tipo de aplicación** | App Astro + React (islas) + Edge API (Hono) + D1/KV |
+| **Arquitectura** | Frontend Astro + backend Hono en Pages Functions (capas) |
+| **Modelo de datos** | Dual: `localStorage` (invitado) + D1 (registrado); sesiones en KV |
+| **Renderizado** | SSG + islas React |
+| **Estado** | Zustand (7 slices) |
+| **i18n** | Paraglide (`es`/`en`) |
+| **Auth** | Better Auth (sesiones en KV) |
+| **Rate limiting** | D1 (tabla `rate_limit`) |
+| **Validación** | Zod + OpenAPI |
+| **Migraciones** | Drizzle Kit (`db:gen`) + `wrangler d1 execute` (`drizzle/`) |
+
+### 5.1 Flujo de datos
+
+```text
+UI (React/Zustand) → sync (src/lib/sync) → API Hono (/api/*) → D1 (SQLite) / KV
+```
 
 - **Frontend:** Astro 7 + React 19; estado global en Zustand 5 con 7 slices combinados en `src/stores/store.ts` y persistencia centralizada en `src/stores/storage.ts`.
 - **Backend:** Hono 4 en Cloudflare Pages Functions, con contratos OpenAPI y Better Auth en `functions/api/[[route]].ts`.
@@ -112,7 +132,27 @@ tempo/
 - **Passwords:** hashing con Hashy (microservicio Docker/Go, Argon2id).
 - **i18n:** Paraglide JS compila los mensajes de `messages/` a funciones TypeScript puras.
 
-## 6. Comandos
+## 6. Variables de entorno
+
+| Variable | Descripción |
+| :--- | :--- |
+| `BETTER_AUTH_SECRET` | Secreto de Better Auth (firma de sesiones). |
+| `BETTER_AUTH_URL` | URL pública de la app (baseURL y callbacks de Better Auth). |
+| `TURNSTILE_SECRET_KEY` | Secreto del servidor para verificar Turnstile. |
+| `PUBLIC_TURNSTILE_SITE_KEY` | Clave pública de Turnstile (cliente). |
+| `HASH_SERVICE_URL` | URL del microservicio Hashy (Argon2id). |
+| `HASH_SERVICE_API_KEY` | Clave de acceso al microservicio Hashy. |
+| `RESEND_API_KEY` | Clave de API de Resend (correos transaccionales). |
+| `RESEND_FROM` | Remitente de los correos (opcional). |
+
+Bindings de Cloudflare (definidos en `wrangler.json`, no variables de entorno):
+
+| Binding | Recurso |
+| :--- | :--- |
+| `DB` | Base de datos D1 (`pomodoro-db`). |
+| `LUCIA_KV` | Almacén KV (sesiones Better Auth). |
+
+## 7. Comandos
 
 Todos los comandos se ejecutan con **Bun**:
 
@@ -153,36 +193,42 @@ bun run db:gen             # Generar migraciones con drizzle-kit
 bun run db:check           # Verificar integridad del esquema Drizzle
 ```
 
-## 7. Convenciones y reglas críticas
+## 8. Convenciones y reglas críticas
 
-### 7.1 Regla de oro en ejecución de tests
+### 8.1 Regla de oro en ejecución de tests
 
 - **NO ejecutar comandos de test de forma reactiva tras cada pequeño cambio.** Realizar todos los cambios de código primero y acumularlos; correr las suites de pruebas únicamente al final, cuando todo el conjunto esté listo y verificado.
 
-### 7.2 Reglas críticas de negocio
+### 8.2 Reglas críticas de negocio
 
 - **Traducción obligatoria de IDs locales:** jamás enviar IDs generados localmente (`Date.now() + random`) a endpoints de la API (`/api/*`) sin pasar previamente por `traducirTareaId` (`src/lib/sync/sync.ts:37`).
 - **Vinculación estricta de Pomodoro:** prohibido iniciar un pomodoro sin un `tareaId` válido asignado.
 - **Compatibilidad de Better Auth:** mantener la versión de `better-auth` en `1.6.27` para preservar la compatibilidad con el esquema actual de SQLite en Cloudflare D1.
 
-### 7.3 Estilo de código y comentarios
+### 8.3 Estilo de código y comentarios
 
 - **Lenguaje:** todo el código, comentarios y documentación deben redactarse en **español**.
 - **Comentarios de una sola línea:** concisos, directos y explicativos del *por qué*, sin bloques redundantes ni tecnicismos innecesarios.
 - **Tipado estricto:** prohibido el uso de `any`; definir interfaces explícitas para props, estados y modelos de datos.
 
-### 7.4 Accesibilidad web (WCAG 2.1 AA)
+### 8.4 Accesibilidad web (WCAG 2.1 AA)
 
 - Todo elemento interactivo debe poseer etiquetas accesibles (`aria-label`, `aria-describedby` o texto visible/oculto para lectores de pantalla).
 - Mantener un contraste de color superior a **4.5:1** en ambos temas (claro y oscuro).
 
-## 8. Flujo de Git y despliegue
+## 9. Flujo de Git y despliegue
 
 - **PROHIBIDO realizar commits o push sin la aprobación explícita del usuario.**
 - **Flujo de ramas:** todo desarrollo se realiza en la rama `develop`; el merge a `main` se hace mediante fast-forward solo con aprobación explícita y tras validar.
 - **Mensajes de commit:** seguir *Conventional Commits* en minúsculas y español (`feat: ...`, `fix: ...`, `chore: ...`, `docs: ...`). **Estrictamente una sola línea de título sin cuerpo, saltos de línea ni viñetas adicionales.**
 - **Documentación:** el directorio `docs/` se mantiene estrictamente en `.gitignore`; la documentación técnica local no se sube al repositorio Git.
 
-## 9. CI/CD
+## 10. CI/CD
 
-- **GitHub Actions:** workflows automatizados de validación y despliegue.
+- **Disparadores:** `push` y `pull_request` a `main` y `develop`; `concurrency` con cancelación de ejecuciones previas y permisos de solo lectura.
+- **Jobs (`.github/workflows/ci-cd.yml`):**
+  1. `lint` — Biome CI (`bunx biome ci .`), en paralelo con unit tests.
+  2. `unit` — Vitest (`bun run test:unit`).
+  3. `e2e` — Playwright (necesita `lint` y `unit` verdes).
+  4. `deploy` — solo en `push` a `main` y con todo verde: `bunx wrangler pages deploy dist/ --project-name=tempo --branch=main`.
+- **Escaneo de secretos:** `gitleaks` (workflow reutilizable `ivndv/.github`).
