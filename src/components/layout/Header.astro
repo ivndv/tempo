@@ -43,7 +43,7 @@ const isActive = (path: string) => {
           text-sm font-medium tracking-normal transition-all duration-200 border-b-2 pb-1
           ${isActive('/')
             ? 'opacity-100 border-primary text-primary'
-            : 'opacity-60 hover:opacity-100 border-transparent'}
+            : 'opacity-70 hover:opacity-100 border-transparent'}
         `}
       >
         {m.nav_home({}, { locale: currentLang })}
@@ -54,7 +54,7 @@ const isActive = (path: string) => {
           text-sm font-medium tracking-normal transition-all duration-200 border-b-2 pb-1
           ${isActive('/app')
             ? 'opacity-100 border-primary text-primary'
-            : 'opacity-60 hover:opacity-100 border-transparent'}
+            : 'opacity-70 hover:opacity-100 border-transparent'}
         `}
       >
         {m.nav_app({}, { locale: currentLang })}
@@ -65,7 +65,7 @@ const isActive = (path: string) => {
           text-sm font-medium tracking-normal transition-all duration-200 border-b-2 pb-1
           ${isActive('/about')
             ? 'opacity-100 border-primary text-primary'
-            : 'opacity-60 hover:opacity-100 border-transparent'}
+            : 'opacity-70 hover:opacity-100 border-transparent'}
         `}
       >
         {m.nav_about({}, { locale: currentLang })}
@@ -76,7 +76,7 @@ const isActive = (path: string) => {
           text-sm font-medium tracking-normal transition-all duration-200 border-b-2 pb-1
           ${isActive('/blog')
             ? 'opacity-100 border-primary text-primary'
-            : 'opacity-60 hover:opacity-100 border-transparent'}
+            : 'opacity-70 hover:opacity-100 border-transparent'}
         `}
       >
         {m.nav_blog({}, { locale: currentLang })}
