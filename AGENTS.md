@@ -30,7 +30,7 @@
 | **Estado Global** | **Zustand 5** | `zustand ^5.0.15` (7 slices modulares combinados en `store.ts`) |
 | **Backend / Edge API** | **Hono 4** en Cloudflare Pages Functions | `hono ^4.13.5`, `@hono/zod-openapi ^1.6.3` |
 | **Base de Datos & ORM** | **Cloudflare D1 (SQLite)** + **Drizzle ORM** | `drizzle-orm ^0.45.2`, `drizzle-kit ^0.31.10` (9 tablas) |
-| **Autenticación** | **Better Auth** | `1.6.27` |
+| **Autenticación** | **Better Auth** | `1.7.30` |
 | **Seguridad de Passwords** | **Hashy** (microservicio Docker/Go) | Hashing seguro con Argon2id |
 | **Anti-Bot / Captcha** | **Cloudflare Turnstile** | `@marsidev/react-turnstile ^1.6.1` |
 | **Sesiones & Rate Limit** | **KV (sesiones) + D1 (rate limit)** | Sesiones Better Auth en KV; rate limiting en D1 (tabla `rate_limit`) |
@@ -203,7 +203,7 @@ bun run db:check           # Verificar integridad del esquema Drizzle
 
 - **Traducción obligatoria de IDs locales:** jamás enviar IDs generados localmente (`Date.now() + random`) a endpoints de la API (`/api/*`) sin pasar previamente por `traducirTareaId` (`src/lib/sync/sync.ts:37`).
 - **Vinculación estricta de Pomodoro:** prohibido iniciar un pomodoro sin un `tareaId` válido asignado.
-- **Compatibilidad de Better Auth:** mantener la versión de `better-auth` en `1.6.27` para preservar la compatibilidad con el esquema actual de SQLite en Cloudflare D1.
+- **Compatibilidad de Better Auth:** mantener la versión de `better-auth` en `1.7.30` para preservar la compatibilidad con el esquema actual de SQLite en Cloudflare D1.
 
 ### 8.3 Estilo de código y comentarios
 
