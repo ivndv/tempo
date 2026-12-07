@@ -7,7 +7,7 @@ test("tarea creada sin red se sincroniza al reconectar sin duplicarse", async ({
 }) => {
 	// sin red: toda petición a la API aborta
 	await page.route("**/api/**", (r) => r.abort());
-	await page.goto("/");
+	await page.goto("/app/");
 	await page.getByPlaceholder("Nueva tarea...").fill(NOMBRE);
 	await page.getByRole("button", { name: "Crear y empezar" }).click();
 	await expect(page.getByRole("heading", { name: NOMBRE })).toBeVisible();

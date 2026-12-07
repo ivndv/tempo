@@ -4,8 +4,8 @@ import { expect, test } from "@playwright/test";
 test("crear tarea online y registrarla en la nube", async ({ page }) => {
 	const nombre = `E2E online ${Date.now()}-${Math.floor(Math.random() * 1000)}`;
 
-	// 1. Carga la página principal
-	await page.goto("/");
+	// 1. Carga el temporizador
+	await page.goto("/app/");
 	await page.getByPlaceholder("Nueva tarea...").fill(nombre);
 
 	// 2. Instala el reloj simulado antes de iniciar el temporizador

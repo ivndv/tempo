@@ -33,7 +33,9 @@ export async function login(page: Page, email: string, password: string) {
 
 // Valida redirección exitosa al dashboard
 export async function expectLoginExitoso(page: Page) {
-	await expect(page).toHaveURL(/localhost:4321\/(es\/)?$/, { timeout: 15_000 });
+	await expect(page).toHaveURL(/localhost:4321\/(en\/)?app\/$/, {
+		timeout: 15_000,
+	});
 }
 
 // Configura el tema antes de la navegación para evitar FOUC y asincronías

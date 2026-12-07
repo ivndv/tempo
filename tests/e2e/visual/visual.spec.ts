@@ -91,7 +91,7 @@ test.describe("visual regression", () => {
 	test.describe("dashboard", () => {
 		test("hero - modo oscuro", async ({ page }) => {
 			await prepararTema(page, "business");
-			await page.goto("/");
+			await page.goto("/app/");
 			await setTema(page, "business");
 			await page.getByRole("button", { name: /salir/i }).waitFor();
 			await waitForStablePage(page);
@@ -102,7 +102,7 @@ test.describe("visual regression", () => {
 
 		test("hero - modo claro", async ({ page }) => {
 			await prepararTema(page, "nord");
-			await page.goto("/");
+			await page.goto("/app/");
 			await setTema(page, "nord");
 			await page.getByRole("button", { name: /salir/i }).waitFor();
 			await waitForStablePage(page);

@@ -150,7 +150,7 @@ test.describe("flujo real de registro y verificación", () => {
 		expect(sesion.user.email).toBe(email);
 
 		// 7. Crear una tarea en el dashboard
-		await page.goto("/");
+		await page.goto("/app/");
 		await page.getByPlaceholder("Nueva tarea...").fill(nombreTarea);
 		await page.getByRole("button", { name: "Crear y empezar" }).click();
 		await expect(page.getByText(nombreTarea)).toBeVisible();

@@ -8,7 +8,7 @@ test("recargar con sesión no re-sube ni duplica datos", async ({ page }) => {
 		if (r.method() === "POST") posts.push(r.url());
 	});
 
-	await page.goto("/");
+	await page.goto("/app/");
 	for (let i = 0; i < 3; i++) await page.reload();
 
 	// Verifica que no se hayan disparado mutaciones accidentales

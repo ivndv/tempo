@@ -49,7 +49,7 @@ test.describe("accesibilidad wcag 2.1 aa", () => {
 	test.describe("dashboard", () => {
 		test("dashboard - modo oscuro", async ({ page }) => {
 			await prepararTema(page, "business");
-			await page.goto("/");
+			await page.goto("/app/");
 			await setTema(page, "business");
 			await page.getByRole("button", { name: /salir/i }).waitFor();
 			await waitForStableA11y(page);
@@ -63,7 +63,7 @@ test.describe("accesibilidad wcag 2.1 aa", () => {
 
 		test("dashboard - modo claro", async ({ page }) => {
 			await prepararTema(page, "nord");
-			await page.goto("/");
+			await page.goto("/app/");
 			await setTema(page, "nord");
 			await page.getByRole("button", { name: /salir/i }).waitFor();
 			await waitForStableA11y(page);
